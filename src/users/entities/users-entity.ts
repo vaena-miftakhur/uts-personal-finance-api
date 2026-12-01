@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Accounts } from "../../accounts/entities/accounts-entity.js";
 
 @Entity({ name: 'users' })
 export class Users {
@@ -13,6 +14,9 @@ export class Users {
 
     @Column({ type: 'varchar' })
     password: string;
+
+    @OneToMany(() => Accounts, (account) => account.user)
+    accounts: Accounts[];
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

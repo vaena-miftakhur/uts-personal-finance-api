@@ -9,5 +9,6 @@ import { AccountsController } from './accounts.controller.js';
     imports: [TypeOrmModule.forFeature([Accounts, Users])],
     controllers: [AccountsController],
     providers: [AccountsService],
+    exports: [AccountsService],
 })
 export class AccountsModule {}

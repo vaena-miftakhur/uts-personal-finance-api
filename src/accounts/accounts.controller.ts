@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { AccountsService } from './accounts.service.js';
 import { CreateAccountsDto } from './dto/create-accounts.dto.js';
+import { UpdateAccountsDto } from './dto/update-accounts.dto.js';
 
 @Controller('accounts')
 export class AccountsController {
@@ -12,7 +13,7 @@ export class AccountsController {
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
+    findOne(@Param('id', ParseUUIDPipe) id: string) {
         return this.accountsService.findOne(id);
     }
 
@@ -22,12 +23,12 @@ export class AccountsController {
     }
 
     @Put(':id')
-    update(@Param('id') id: string, @Body() dto: CreateAccountsDto) {
+    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAccountsDto) {
         return this.accountsService.update(id, dto);
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
+    remove(@Param('id', ParseUUIDPipe) id: string) {
         return this.accountsService.remove(id);
     }
 }

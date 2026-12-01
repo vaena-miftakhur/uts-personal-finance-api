@@ -3,10 +3,12 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Transaction } from '../../transactions/entities/transaction.entity.js';
 
 @Entity('categories')
 @Unique(['name', 'type']) // Menjaga kombinasi nama + tipe tetap unik
@@ -18,7 +20,7 @@ export class Category {
   name: string;
 
   @Column({ type: 'varchar', length: 20, nullable: false })
-  type: string;
+  type: string; // 'income' atau 'expense'
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -28,4 +30,7 @@ export class Category {
 
   @DeleteDateColumn({ name: 'deleted_at' })
   deletedAt: Date;
+
+  @OneToMany('Transaction', 'category')
+  transactions: Transaction[];
 }

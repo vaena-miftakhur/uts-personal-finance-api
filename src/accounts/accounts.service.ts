@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Accounts } from './entities/accounts-entity.js';
 import { Users } from '../users/entities/users-entity.js';
 import { CreateAccountsDto } from './dto/create-accounts.dto.js';
+import { UpdateAccountsDto } from './dto/update-accounts.dto.js';
 
 @Injectable()
 export class AccountsService {
@@ -38,10 +39,9 @@ export class AccountsService {
         return await this.accountRepository.save(newAccount);
     }
 
-    // mengupdate data akun berdasarkan id
-    async update(id: string, dto: CreateAccountsDto): Promise<Accounts> {
+    // mengupdate data akun berdasarkan id (hanya name dan type)
+    async update(id: string, dto: UpdateAccountsDto): Promise<Accounts> {
         const account = await this.findOne(id);
-        await this.checkUser(dto.user_id);
         const updated = this.accountRepository.merge(account, dto);
         return await this.accountRepository.save(updated);
     }

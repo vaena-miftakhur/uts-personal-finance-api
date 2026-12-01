@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty,IsString, MaxLength, MinLength } from "class-validator";
 
 export class CreateUsersDto {
     @IsNotEmpty({ message: "Nama harus diisi" })
@@ -15,4 +15,5 @@ export class CreateUsersDto {
     @IsString({ message: "Password harus berupa teks" })
     @MinLength(6, { message: "Password minimal 6 karakter" })
     readonly password: string;
+
 }
