@@ -1,7 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, DeleteDateColumn, OneToMany } from 'typeorm';
 import type { Accounts } from '../../accounts/entities/accounts-entity.js';
 import type { Category } from '../../categories/entities/category-entity.js';
-import { TransactionDetails } from './transaction.details-entity.js';
 
 @Entity('transactions')
 export class Transaction {
@@ -35,9 +34,6 @@ export class Transaction {
 
   @Column({ type: 'text', nullable: true })
   description: string | null;
-
-  @OneToMany(() => TransactionDetails, (d) => d.transaction)
-  details: TransactionDetails[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

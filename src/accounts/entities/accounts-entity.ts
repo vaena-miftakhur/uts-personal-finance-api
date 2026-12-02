@@ -36,11 +36,4 @@ export class Accounts {
 
     @DeleteDateColumn({ name: 'deleted_at' })
     deletedAt: Date;
-
-    @ManyToOne(() => Users, (user) => user.accounts, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'user_id' })
-    user: Users;
-
-    @OneToMany(() => Transaction, (t) => t.accounts)
-    transactions: Transaction[];
 }

@@ -18,7 +18,7 @@ export class TransactionDetails {
     @Column({ type: 'decimal', precision: 14, scale: 2 })
     price: number;
 
-    @ManyToOne(() => Transaction, (t) => t.details, { onDelete: 'CASCADE' })
+    @ManyToOne(() => Transaction, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'transaction_id' })
     transaction: Transaction;
 }

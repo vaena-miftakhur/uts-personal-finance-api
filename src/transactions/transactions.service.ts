@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Transaction } from './entities/transaction.entity.js';
 import { Accounts } from '../accounts/entities/accounts-entity.js';
 import { Category } from '../categories/entities/category-entity.js';
@@ -16,12 +16,13 @@ export class TransactionsService {
     private readonly accountRepository: Repository<Accounts>,
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    private readonly dataSource: DataSource,
   ) {}
 
   // Menampilkan semua transaksi
   async findAll(): Promise<Transaction[]> {
     return this.transactionRepository.find({
-      relations: { accounts: true, category: true },
+      relations: { account: true, category: true },
       order: { createdAt: 'DESC' },
     });
   }
@@ -45,7 +46,7 @@ export class TransactionsService {
   async findById(id: string): Promise<Transaction> {
     const transaction = await this.transactionRepository.findOne({
       where: { id },
-      relations: { accounts: true, category: true },
+      relations: { account: true, category: true },
     });
 
     if (!transaction) {
@@ -54,32 +55,49 @@ export class TransactionsService {
     return transaction;
   }
 
-  // Menambahkan transaksi
+    // Menambahkan transaksi + ubah saldo akun (satu transaksi database / ACID)
   async create(dto: CreateTransactionDto): Promise<Transaction> {
-    if (dto.amount <= 0) {
-      throw new BadRequestException('Nominal transaksi harus lebih dari 0');
-    }
+    return await this.dataSource.transaction(async (manager) => {
+      // step 1: cek akun dan kategori
+      const account = await manager.findOne(Accounts, { where: { id: dto.accountsId } });
+      if (!account) throw new NotFoundException('Akun tidak ditemukan');
 
-    const accounts = await this.accountRepository.findOne({ where: { id: dto.accountsId } });
-    if (!accounts) throw new NotFoundException('Akun tidak ditemukan');
+      const category = await manager.findOne(Category, { where: { id: dto.categoryId } });
+      if (!category) throw new NotFoundException('Kategori tidak ditemukan');
 
-    const category = await this.categoryRepository.findOne({ where: { id: dto.categoryId } });
-    if (!category) throw new NotFoundException('Kategori tidak ditemukan');
+      if (category.type !== dto.type) {
+        throw new BadRequestException('Tipe transaksi harus sama dengan tipe kategori');
+      }
 
-    if (category.type !== dto.type) {
-      throw new BadRequestException('Tipe transaksi harus sama dengan tipe kategori');
-    }
+      // step 2: cek nominal dan saldo (khusus outcome)
+      const balance = Number(account.balance);
+      const amount = Number(dto.amount);
+      if (amount <= 0) {
+        throw new BadRequestException('Nominal transaksi harus lebih dari 0');
+      }
+      if (dto.type === 'outcome' && balance < amount) {
+        throw new BadRequestException('Saldo tidak cukup');
+      }
 
-    const transaction = this.transactionRepository.create({
-      accounts,
-      category,
-      type: dto.type,
-      amount: dto.amount,
-      transactionDate: dto.transactionDate,
-      description: dto.description ?? null,
+      // step 3: simpan transaksi
+      const transaction = await manager.save(
+        Transaction,
+        manager.create(Transaction, {
+          account,
+          category,
+          type: dto.type,
+          amount: dto.amount,
+          transactionDate: dto.transactionDate,
+          description: dto.description ?? null,
+        }),
+      );
+
+      // step 4: ubah saldo akun
+      account.balance = dto.type === 'outcome' ? balance - amount : balance + amount;
+      await manager.save(Accounts, account);
+
+      return transaction;
     });
-
-    return this.transactionRepository.save(transaction);
   }
 
   // Mengubah transaksi
@@ -89,7 +107,7 @@ export class TransactionsService {
     if (dto.accountsId) {
       const accounts = await this.accountRepository.findOne({ where: { id: dto.accountsId } });
       if (!accounts) throw new NotFoundException('Akun tidak ditemukan');
-      transaction.accounts = accounts;
+      transaction.account = accounts;
     }
 
     if (dto.categoryId) {

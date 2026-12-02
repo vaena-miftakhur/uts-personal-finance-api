@@ -2,7 +2,7 @@ import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, MaxLength, Mi
 
 export class CreateAccountsDto {
     @IsNotEmpty({ message: "User ID harus diisi" })
-    @IsUUID("4", { message: "User ID harus berupa UUID" })
+    @IsUUID(undefined, { message: "User ID harus berupa UUID" })
     readonly user_id: string;
 
     @IsNotEmpty({ message: "Nama akun harus diisi" })
